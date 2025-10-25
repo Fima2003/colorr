@@ -19,7 +19,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   
+  flutter_lints: ^5.0.0
   solid_lints: ^0.3.1
+  custom_lint: ^0.7.6
 
 
 flutter:
