@@ -9,7 +9,7 @@ void main() {
   (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const Main());
 
     expect(
       find.text('Hey there'),
