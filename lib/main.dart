@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const Main());
 }
 /// Root widget of the application.
-class MyApp extends StatelessWidget {
+class Main extends StatelessWidget {
   /// Constructor for MyApp.
-  const MyApp({super.key});
+  const Main({super.key});
 
   @override
   Widget build(BuildContext context) {

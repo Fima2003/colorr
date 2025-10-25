@@ -13,12 +13,13 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
-  late final List<AnimationController> _controllers;
-  late final List<Animation<double>?> _animations;
+  List<AnimationController> _controllers = [];
+  List<Animation<double>?> _animations = [];
 
-  late final List<double> _currentHSL;
-  late Color _textColor;
+  List<double> _currentHSL = [];
+  Color _textColor = Colors.white;
   final int _amountOfAnimations = 3;
+  final double _luminanceThreshold = 0.5;
 
   @override
   void initState() {
@@ -75,7 +76,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     setState(() {
       // update text color only after the full HSL sequence completed.
       _textColor = _computeTextColorFromHsl(
-        _currentHSL[0],
+        _currentHSL.first,
         _currentHSL[1],
         _currentHSL[2],
       );
@@ -90,11 +91,13 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       l.clamp(0.0, 1.0),
     ).toColor();
 
-    return color.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    return color.computeLuminance() > _luminanceThreshold
+        ? Colors.black
+        : Colors.white;
   }
 
   Color _getCurrentColor() {
-    final hue = _animations[0]?.value ?? _currentHSL[0];
+    final hue = _animations.first?.value ?? _currentHSL.first;
     final sat = _animations[1]?.value ?? _currentHSL[1];
     final light = _animations[2]?.value ?? _currentHSL[2];
 
