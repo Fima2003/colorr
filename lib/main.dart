@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 void main() {
   runApp(const Main());
 }
+
 /// Root widget of the application.
 class Main extends StatelessWidget {
   /// Constructor for MyApp.
@@ -15,10 +16,7 @@ class Main extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => ColorCubit()..getRandomColor(),
-      child: const MaterialApp(
-        title: 'Colorr',
-        home: MainScreen(),
-      ),
+      child: const MaterialApp(title: 'Colorr', home: MainScreen()),
     );
   }
 }
