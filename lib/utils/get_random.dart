@@ -9,5 +9,6 @@ double getRandomDouble({
     throw ArgumentError('min must be <= max');
   }
   final rnd = Random();
+  
   return min + rnd.nextDouble() * (max - min);
 }

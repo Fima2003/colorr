@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => ColorCubit()..getRandomColor(),
+      create: (_) => ColorCubit()..getRandomColor(),
       child: const MaterialApp(
         title: 'Colorr',
         home: MainScreen(),

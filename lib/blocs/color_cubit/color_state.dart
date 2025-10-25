@@ -28,6 +28,7 @@ class ColorState extends Equatable {
         lightness >= 0 && lightness <= 1.0,
         'Lightness must be between 0 and 1.0',
       );
+  
   @override
   List<Object?> get props => [hue, saturation, lightness];
 }

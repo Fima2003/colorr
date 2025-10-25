@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:colorr/main.dart';
 
 void main() {
+  const centerThreshold = 3.0;
   testWidgets('Shows "Hey There" centered and toggles background color on tap', 
   (
     WidgetTester tester,
@@ -28,7 +29,7 @@ void main() {
 
     final distance = (textCenter - scaffoldCenter).distance;
     expect(
-      distance < 3.0,
+      distance < centerThreshold,
       isTrue,
       reason:
           'Expected the "Hey there" text to be centered (distance $distance)',
@@ -36,6 +37,7 @@ void main() {
 
     Color? readBackgroundColor() {
       final Scaffold scaffold = tester.widget<Scaffold>(scaffoldFinder);
+      
       return scaffold.backgroundColor;
     }
 

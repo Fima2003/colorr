@@ -18,6 +18,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   late final List<double> _currentHSL;
   late Color _textColor;
+  final int _amountOfAnimations = 3;
 
   @override
   void initState() {
@@ -27,14 +28,14 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     _currentHSL = [initial.hue, initial.saturation, initial.lightness];
 
     _controllers = List.generate(
-      3,
+      _amountOfAnimations,
       (_) => AnimationController(
         vsync: this,
         duration: const Duration(seconds: 1),
       ),
     );
 
-    _animations = List<Animation<double>?>.filled(3, null);
+    _animations = List<Animation<double>?>.filled(_amountOfAnimations, null);
 
     _textColor = _computeTextColorFromHsl(
       initial.hue,
@@ -48,14 +49,6 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   Listenable _combineListenables(List<Listenable> listenables) =>
       _CombinedListenable(listenables);
 
-  @override
-  void dispose() {
-    for (final c in _controllers) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
   Future<void> _runSequentialAnimation(ColorState target) async {
     // stop and reset all controllers
     for (final c in _controllers) {
@@ -66,7 +59,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     final targets = [target.hue, target.saturation, target.lightness];
 
     // animate each component in order
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < _amountOfAnimations; i++) {
       _animations[i] = Tween<double>(begin: _currentHSL[i], end: targets[i])
           .animate(
             CurvedAnimation(parent: _controllers[i], curve: Curves.easeInOut),
@@ -76,16 +69,17 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
 
     // clear animations
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < _amountOfAnimations; i++) {
       _animations[i] = null;
     }
-    // update text color only after the full HSL sequence completed.
-    _textColor = _computeTextColorFromHsl(
-      _currentHSL[0],
-      _currentHSL[1],
-      _currentHSL[2],
-    );
-    setState(() {});
+    setState(() {
+      // update text color only after the full HSL sequence completed.
+      _textColor = _computeTextColorFromHsl(
+        _currentHSL[0],
+        _currentHSL[1],
+        _currentHSL[2],
+      );
+    });
   }
 
   Color _computeTextColorFromHsl(double h, double s, double l) {
@@ -95,6 +89,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       s.clamp(0.0, 1.0),
       l.clamp(0.0, 1.0),
     ).toColor();
+
     return color.computeLuminance() > 0.5 ? Colors.black : Colors.white;
   }
 
@@ -102,6 +97,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     final hue = _animations[0]?.value ?? _currentHSL[0];
     final sat = _animations[1]?.value ?? _currentHSL[1];
     final light = _animations[2]?.value ?? _currentHSL[2];
+
     return HSLColor.fromAHSL(
       1.0,
       hue,
@@ -113,7 +109,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return BlocListener<ColorCubit, ColorState>(
-      listener: (context, state) => _runSequentialAnimation(state),
+      listener: (_, state) => _runSequentialAnimation(state),
       child: Builder(
         builder: (context) {
           final body = GestureDetector(
@@ -132,16 +128,25 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           );
 
           final combined = _combineListenables(_controllers);
+
           return AnimatedBuilder(
             animation: combined,
             child: body,
-            builder: (context, child) {
+            builder: (_, child) {
               return Scaffold(backgroundColor: _getCurrentColor(), body: child);
             },
           );
         },
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    super.dispose();
   }
 }
 
